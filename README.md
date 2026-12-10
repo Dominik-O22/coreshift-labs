@@ -2,14 +2,14 @@
 
 # coreshift labs
 
-Landing page. Astro and Tailwind, hosted on Cloudflare at https://coreshift-labs.git-726.workers.dev.
+Landing page. Astro and Tailwind, hosted on Cloudflare at https://coreshift-labs.git-726.workers.dev. Every push to `main` deploys through Workers Builds, which runs `pnpm build` and then `pnpm exec cf deploy dist`.
 
 ```sh
 pnpm install
-pnpm dev                # http://localhost:4321/
-pnpm build              # astro check + static build into dist/
-cf deploy dist          # publish dist/ to Cloudflare (cf CLI, logged in)
-node scripts/mark.ts    # regenerate favicon, apple-touch-icon and og.png from src/aperture.ts
+pnpm dev                  # http://localhost:4321/
+pnpm build                # astro check + static build into dist/
+pnpm exec cf deploy dist  # manual deploy of dist/ (needs cf auth login)
+node scripts/mark.ts      # regenerate favicon, apple-touch-icon and og.png from src/aperture.ts
 ```
 
 Copy lives in `src/locale.ts`. Contact and booking URLs live in `src/content.ts`.

@@ -1,0 +1,3 @@
+allowBuilds:
+  # cf depends on workerd for local dev only; the static deploy never runs it.
+  workerd: false
