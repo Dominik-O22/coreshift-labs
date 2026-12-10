@@ -1,0 +1,206 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import Booking from "../components/Booking.astro";
+import Kbd from "../components/Kbd.astro";
+import Mark from "../components/Mark.astro";
+import Section from "../components/Section.astro";
+import { CAL_URL, CONTACT_EMAIL, SITE_DESCRIPTION, journal, questions, steps, workshops } from "../content";
+import { siteUrl } from "../site";
+import { spectrum } from "../spectrum";
+import { structuredData } from "../structured-data";
+
+const home = siteUrl(Astro.site);
+const asset = (path: string) => new URL(siteUrl(Astro.site, path)).pathname;
+// "<" escaped so copy can never close the script element early.
+const jsonLd = structuredData(home.replace(/\/$/, "")).map((block) => JSON.stringify(block).replaceAll("<", "\\u003c"));
+const navLinks = [
+  ["#services", "Services"],
+  ["#workshops", "Workshops"],
+  ["#process", "Process"],
+  ["#questions", "Questions"],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>coreshift labs | Business Central implementation, upgrades and AI</title>
+    <meta name="description" content={SITE_DESCRIPTION} />
+    <link rel="canonical" href={home} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="coreshift labs" />
+    <meta property="og:description" content="Business Central implementation, IT services and AI workshops." />
+    <meta property="og:image" content={siteUrl(Astro.site, "og.png")} />
+    <meta property="og:url" content={home} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={asset("favicon.svg")} />
+    <link rel="apple-touch-icon" href={asset("apple-touch-icon.png")} />
+    <link rel="sitemap" href={asset("sitemap-index.xml")} />
+    {jsonLd.map((json) => <script type="application/ld+json" set:html={json} />)}
+  </head>
+  <body>
+    <header class="sticky top-0 z-20 border-b border-line bg-void">
+      <nav class="frame flex h-16 items-center gap-8" aria-label="Main">
+        <a href="#top" class="flex items-center gap-2.5 font-semiwide text-[1.05rem] font-extrabold tracking-tight">
+          <Mark class="size-7" />
+          coreshift labs
+        </a>
+        <div class="ml-auto hidden gap-7 text-[0.95rem] text-ash md:flex">
+          {navLinks.map(([href, label]) => <a href={href} class="hover:text-bone">{label}</a>)}
+        </div>
+        <a href={CAL_URL} target="_blank" rel="noopener" class="btn ml-auto min-h-11 md:ml-0">Book a call</a>
+      </nav>
+      <div class="frame flex h-10 items-center gap-6 overflow-x-auto text-[0.95rem] whitespace-nowrap text-ash md:hidden">
+        {navLinks.map(([href, label]) => <a href={href} class="hover:text-bone">{label}</a>)}
+      </div>
+    </header>
+
+    <main>
+      <section
+        id="top"
+        class="frame relative grid min-h-[calc(100svh-var(--header-h))] items-center gap-y-8 py-10 md:grid-cols-12 md:py-16"
+      >
+        <div class="relative z-10 md:col-span-7">
+          <h1 class="font-wide text-[clamp(3.4rem,9.2vw,9.25rem)] leading-[0.84] font-black tracking-[-0.045em]">
+            Shift<br />happens.
+          </h1>
+          <p class="mt-10 max-w-[36rem] text-[1.2rem] leading-relaxed text-bone">
+            We implement Microsoft Dynamics 365 Business Central, run the IT underneath it, and teach your team to use AI
+            where it pays for itself. Everywhere else, we leave it out.
+          </p>
+          <p class="mt-5 max-w-[36rem] leading-relaxed text-ash">
+            A decade of ERP projects in chemicals, food, agriculture and retail, on Business Central and the systems it
+            replaces.
+          </p>
+          <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg">Book a call</a>
+            <span class="text-[0.95rem] text-ash pointer-coarse:hidden">or press <Kbd>F9</Kbd></span>
+          </div>
+        </div>
+        <Mark live class="order-first w-[min(44vw,12rem)] md:order-none md:col-span-5 md:w-full md:max-w-[34rem]" />
+      </section>
+
+      <Section id="services" title="General journal">
+        <table class="w-full border-collapse text-left">
+          <caption class="sr-only">Services, with typical project length</caption>
+          <thead class="max-md:hidden">
+            <tr class="border-b border-line text-[0.9rem] text-ash">
+              <th class="py-3 pr-6 font-medium">Document no.</th>
+              <th class="py-3 pr-6 font-medium">Description</th>
+              <th class="py-3 text-right font-medium">Typical length</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              journal.map((line) => (
+                <tr class="border-b border-line align-baseline max-md:block max-md:py-6">
+                  <td class="py-6 pr-6 text-[0.95rem] text-ash tabular-nums max-md:block max-md:py-0">{line.docNo}</td>
+                  <td class="py-6 pr-6 max-md:block max-md:py-2">
+                    <div class="text-[1.25rem] font-bold tracking-[-0.01em]">
+                      {line.href ? (
+                        <a href={line.href} class="underline decoration-line underline-offset-4 hover:decoration-bone">
+                          {line.service}
+                        </a>
+                      ) : (
+                        line.service
+                      )}
+                    </div>
+                    <p class="mt-1.5 max-w-[34rem] leading-relaxed text-ash">{line.detail}</p>
+                  </td>
+                  <td class="py-6 text-right whitespace-nowrap tabular-nums max-md:block max-md:py-0 max-md:text-left">
+                    <span class="text-ash md:hidden">Typical length </span>
+                    {line.length}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+          <tfoot>
+            <tr class="align-baseline max-md:block max-md:pt-6">
+              <td class="py-6 max-md:hidden"></td>
+              <td class="py-6 text-ash max-md:inline">Balance </td>
+              <td class="py-6 text-right font-bold text-teal tabular-nums max-md:inline">0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </Section>
+
+      <Section id="workshops" title="Workshops">
+        <dl class="grid gap-x-10 sm:grid-cols-2">
+          {
+            workshops.map((w) => (
+              <div class="border-b border-line py-6">
+                <dt class="text-[1.25rem] font-bold tracking-[-0.01em]">{w.title}</dt>
+                <dd class="mt-1 text-[0.95rem] text-bone">
+                  {w.length} for {w.audience}
+                </dd>
+                <dd class="mt-2 leading-relaxed text-ash">{w.outcome}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="mt-6 text-ash">On-site or remote. Up to 12 people per session.</p>
+      </Section>
+
+      <Section id="process" title="How a project runs">
+        <ol class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-5">
+          {
+            steps.map((s, i) => {
+              const tone = spectrum(i / (steps.length - 1));
+              return (
+                <li class="border-t-2 pt-4" style={{ borderColor: tone }}>
+                  <div class="font-wide text-[2rem] leading-none font-black tabular-nums" style={{ color: tone }}>
+                    {i + 1}
+                  </div>
+                  <div class="mt-4 font-bold">{s.name}</div>
+                  <div class="text-[0.95rem] text-bone">{s.length}</div>
+                  <p class="mt-2 text-[0.95rem] leading-relaxed text-ash">{s.detail}</p>
+                </li>
+              );
+            })
+          }
+        </ol>
+      </Section>
+
+      <Section id="questions" title="Questions">
+        {
+          questions.map(({ q, a }) => (
+            <details class="group border-b border-line">
+              <summary class="flex cursor-pointer list-none items-baseline justify-between gap-6 py-5 text-[1.2rem] font-bold tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+                {q}
+                <span class="font-normal text-ash transition-transform group-open:rotate-45" aria-hidden="true">
+                  +
+                </span>
+              </summary>
+              <p class="max-w-[40rem] pb-6 leading-relaxed text-ash">{a}</p>
+            </details>
+          ))
+        }
+      </Section>
+
+      <Section id="book" title="Book a call">
+        <Booking />
+      </Section>
+    </main>
+
+    <footer class="frame border-t border-line py-10 text-[0.95rem] text-ash">
+      <p
+        class="mb-10 max-w-[40rem] font-semiwide text-[1.5rem] leading-tight font-extrabold tracking-[-0.02em] text-bone"
+      >
+        Our mission is to ensure month-end close benefits all of finance.
+      </p>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <span class="flex items-center gap-2.5 font-semiwide font-extrabold text-bone">
+          <Mark class="size-6" />
+          coreshift labs
+        </span>
+        <a href={`mailto:${CONTACT_EMAIL}`} class="hover:text-bone">{CONTACT_EMAIL}</a>
+        <span class="ml-auto">© {new Date().getFullYear()} coreshift labs</span>
+      </div>
+    </footer>
+  </body>
+</html>

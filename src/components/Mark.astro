@@ -1,0 +1,80 @@
+---
+// The coreshift mark. Static by default, in the heavier small build for nav and footer.
+// `live` renders the full build closed; the script opens it once and lets the pointer twist it.
+import { CLOSED, FULL, REST, SMALL, rayPaths, rayTone } from "../aperture";
+import { spectrum } from "../spectrum";
+
+interface Props {
+  live?: boolean;
+  class?: string;
+}
+const { live = false, class: className } = Astro.props;
+const build = live ? FULL : SMALL;
+---
+
+<svg
+  viewBox="-100 -100 200 200"
+  class={className}
+  data-live-mark={live ? "" : undefined}
+  role={live ? "img" : undefined}
+  aria-label={live ? "coreshift labs" : undefined}
+  aria-hidden={live ? undefined : "true"}
+>
+  <g fill="none" stroke-width={build.stroke} stroke-linecap="round">
+    {rayPaths(live ? CLOSED : REST, build).map((d, i) => <path d={d} stroke={spectrum(rayTone(i, build))} />)}
+  </g>
+</svg>
+
+<script>
+  import { CLOSED, FULL, REST, rayPaths, type Aperture } from "../aperture";
+
+  const TAU_MS = 220;
+
+  // Eases toward a target shape and stops requesting frames once settled. Pointer input only counts while
+  // the mark is on screen, so reading further down the page costs nothing.
+  function animate(svg: SVGSVGElement) {
+    const paths = [...svg.querySelectorAll("path")];
+    const draw = (shape: Aperture) => rayPaths(shape, FULL).forEach((d, i) => paths[i]?.setAttribute("d", d));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(REST);
+
+    let current = CLOSED;
+    let target = REST;
+    let frame = 0;
+    let last = 0;
+    let visible = true;
+
+    const tick = (now: number) => {
+      const k = last ? 1 - Math.exp(-(now - last) / TAU_MS) : 0;
+      last = now;
+      current = {
+        twist: current.twist + (target.twist - current.twist) * k,
+        hole: current.hole + (target.hole - current.hole) * k,
+      };
+      draw(current);
+      const settled = Math.abs(target.twist - current.twist) < 0.002 && Math.abs(target.hole - current.hole) < 0.02;
+      frame = settled ? 0 : requestAnimationFrame(tick);
+      if (settled) last = 0;
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    new IntersectionObserver(([entry]) => (visible = entry?.isIntersecting ?? false)).observe(svg);
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (!visible) return;
+        const box = svg.getBoundingClientRect();
+        const dx = (e.clientX - (box.left + box.width / 2)) / box.width;
+        const dy = (e.clientY - (box.top + box.height / 2)) / box.height;
+        const near = 1 - Math.min(1, Math.hypot(dx, dy));
+        target = { twist: REST.twist + Math.max(-1, Math.min(1, dx)) * 0.3, hole: REST.hole + near * 6 };
+        wake();
+      },
+      { passive: true },
+    );
+    setTimeout(wake, 250);
+  }
+
+  document.querySelectorAll<SVGSVGElement>("svg[data-live-mark]").forEach(animate);
+</script>

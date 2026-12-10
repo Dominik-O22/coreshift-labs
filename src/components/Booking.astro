@@ -1,0 +1,50 @@
+---
+// The intro call, written up as a Business Central document. Booking happens on Cal.com; F9 (Post, in BC)
+// opens it from anywhere on the page.
+import { CAL_URL } from "../content";
+import Kbd from "./Kbd.astro";
+
+const lines = [
+  ["Type", "Intro call"],
+  ["Length", "30 minutes"],
+  ["Location", "Video call"],
+  ["Amount", "0.00"],
+] as const;
+---
+
+<div class="grid gap-y-6" data-booking>
+  <div class="flex items-baseline justify-between border-b border-line pb-3 text-[0.95rem] text-ash">
+    <span>Document no. <span class="text-teal tabular-nums">MTG-0001</span></span>
+    <span data-booking-status>Status: Open</span>
+  </div>
+  <dl class="grid grid-cols-[8rem_1fr] gap-y-3 text-[1.05rem]">
+    {
+      lines.map(([term, value]) => (
+        <>
+          <dt class="text-ash">{term}</dt>
+          <dd class="tabular-nums">{value}</dd>
+        </>
+      ))
+    }
+  </dl>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg" data-book>Book a call</a>
+    <span class="text-[0.95rem] text-ash"
+      ><span class="pointer-coarse:hidden"><Kbd>F9</Kbd> works too.</span> Opens Cal.com in a new tab.</span
+    >
+  </div>
+</div>
+
+<script>
+  const booking = document.querySelector<HTMLElement>("[data-booking]")!;
+  const link = booking.querySelector<HTMLAnchorElement>("[data-book]")!;
+  const markPosted = () => (booking.querySelector("[data-booking-status]")!.textContent = "Status: Posted");
+
+  link.addEventListener("click", markPosted);
+  window.addEventListener("keydown", (e) => {
+    if (e.key !== "F9") return;
+    e.preventDefault();
+    window.open(link.href, "_blank", "noopener");
+    markPosted();
+  });
+</script>

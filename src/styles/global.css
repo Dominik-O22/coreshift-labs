@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #000000;
+  --color-bone: #ede7dd;
+  --color-ash: #8c867d;
+  --color-line: #2a2724;
+  --color-teal: oklch(0.78 0.15 185);
+  --color-violet: oklch(0.78 0.15 295);
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility font-wide {
+  font-stretch: 125%;
+}
+@utility font-semiwide {
+  font-stretch: 112%;
+}
+@utility frame {
+  margin-inline: auto;
+  max-width: 84rem;
+  padding-inline: 1.5rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@layer base {
+  :root {
+    /* Sticky header height: one row on desktop, plus the section links row on mobile. */
+    --header-h: calc(6.5rem + 1px);
+    @media (width >= 48rem) {
+      --header-h: calc(4rem + 1px);
+    }
+  }
+  html {
+    scroll-padding-top: var(--header-h);
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 106.25%;
+    line-height: 1.5;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-violet);
+    color: var(--color-void);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    background: var(--color-bone);
+    color: var(--color-void);
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: #ffffff;
+  }
+  .btn-lg {
+    font-size: 1.05rem;
+    padding: 0.85rem 1.4rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.95rem;
+    color: var(--color-ash);
+  }
+  .field :is(input, select, textarea) {
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-size: 1.05rem;
+    border: 0;
+    border-bottom: 1px solid #6b665e;
+    padding: 0.5rem 0;
+    border-radius: 0;
+  }
+  .field :is(input, select, textarea):focus {
+    outline: none;
+    border-bottom-color: var(--color-teal);
+    box-shadow: 0 1px 0 0 var(--color-teal);
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field ::placeholder {
+    color: #6b665e;
+  }
+}
