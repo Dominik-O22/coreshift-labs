@@ -83,17 +83,18 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
         </div>
         <aside class="overview" aria-labelledby="overview-title">
           <div class="overview-head">
-            <h2 id="overview-title">{locale === "de" ? "Auf einen Blick" : "At a glance"}</h2>
+            <div>
+              <h2 id="overview-title">{t.overviewTitle}</h2>
+              <p class="overview-lead">{t.overviewLead}</p>
+            </div>
             <Mark class="overview-mark" />
           </div>
-          <ul>
-            {t.cases.map(({label}, i) => <li>
-              <a class="overview-link" href={"#case-" + (i + 1)}>
-                <span class="overview-number" aria-hidden="true">0{i + 1}</span>
-                <span>{label}</span><span aria-hidden="true">&rarr;</span>
-              </a>
+          <ol class="overview-steps">
+            {t.overviewSteps.map(({label, body}, i) => <li class="overview-step">
+              <span class="overview-number" aria-hidden="true">0{i + 1}</span>
+              <div><h3>{label}</h3><p>{body}</p></div>
             </li>)}
-          </ul>
+          </ol>
         </aside>
       </section>
 
@@ -167,9 +168,6 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
     const details = item?.querySelector<HTMLDetailsElement>(".practice-disclosure");
     if (details) details.open = true;
   };
-  for (const link of document.querySelectorAll<HTMLAnchorElement>(".overview-link")) {
-    link.addEventListener("click", () => openCase(link.hash));
-  }
   window.addEventListener("hashchange", () => openCase(location.hash));
   openCase(location.hash);
 </script>

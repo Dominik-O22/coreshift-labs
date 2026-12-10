@@ -111,7 +111,12 @@ html[lang=en] .editorial #case-title > span { font-size:min(3.55rem,8.2cqi); }
 .editorial .overview h2 { font-size:clamp(1.25rem,2vw,1.75rem); line-height:1.1; letter-spacing:-.035em; }
 .editorial .overview-mark { width:3.35rem; height:3.35rem; flex:none; }
 .editorial .overview li { border-block-start:1px solid var(--rule); }
-.editorial .overview-link { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.65rem; min-height:2.8rem; padding:.45rem 0; font-size:.88rem; font-weight:680; }
+.editorial .overview-lead { margin:.4rem 0 0; color:var(--pin); font-size:.9rem; font-weight:650; }
+.editorial .overview-steps { margin:0; padding:0; list-style:none; }
+.editorial .overview-step { display:grid; grid-template-columns:1.55rem minmax(0,1fr); gap:.5rem; padding:.55rem 0; }
+.editorial .overview-step h3 { margin:0; font-size:1rem; line-height:1.2; }
+.editorial .overview-step p { margin:.2rem 0 0; color:var(--quiet); font-size:.9rem; line-height:1.4; }
+.editorial .overview-step .overview-number { margin-top:.15rem; }
 .editorial .overview-number { color:var(--pin); font: .78rem ui-monospace, monospace; }
 .editorial .practice-list { gap:1rem; }
 .editorial .practice-list li { padding:clamp(.95rem,2vw,1.45rem); background:var(--tile); border:1px solid var(--rule); border-radius:3px; }
