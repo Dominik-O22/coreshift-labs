@@ -1,50 +1,19 @@
-// JSON-LD for search engines, built from the same typed copy the page renders so the two cannot drift.
-// Only facts the page states: no address, phone, founding date, ratings or partner status.
-import { CONTACT_EMAIL, SITE_DESCRIPTION, journal, questions } from "./content";
+import { CONTACT_EMAIL } from "./content";
+import { copy, type Locale } from "./locale";
 
-const NAME = "coreshift labs";
-
-const KNOWS_ABOUT = [
-  "Microsoft Dynamics 365 Business Central",
-  "Microsoft Dynamics NAV",
-  "Microsoft Dynamics GP",
-  "ERP implementation",
-  "ERP data migration",
-  "Microsoft Copilot",
-  "AI agents",
-  "AL extensions",
-  "Microsoft 365",
-  "Microsoft Entra ID",
-  "Power Automate",
-];
-
-/** The ProfessionalService and FAQPage blocks for the page at `siteUrl` (no trailing slash). */
-export function structuredData(siteUrl: string) {
+export function structuredData(root: string, page: string, locale: Locale) {
+  const t = copy[locale];
+  const organization = root + "#organization";
+  const website = root + "#website";
   return [
     {
       "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "@id": `${siteUrl}/#business`,
-      name: NAME,
-      description: SITE_DESCRIPTION,
-      url: `${siteUrl}/`,
-      email: CONTACT_EMAIL,
-      logo: `${siteUrl}/apple-touch-icon.png`,
-      image: `${siteUrl}/og.png`,
-      knowsAbout: KNOWS_ABOUT,
-      makesOffer: journal.map((line) => ({
-        "@type": "Offer",
-        itemOffered: { "@type": "Service", name: line.service, description: line.detail, provider: { "@id": `${siteUrl}/#business` } },
-      })),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: questions.map(({ q, a }) => ({
-        "@type": "Question",
-        name: q,
-        acceptedAnswer: { "@type": "Answer", text: a },
-      })),
+      "@graph": [
+        { "@type": "WebSite", "@id": website, name: "coreshift labs", url: root, inLanguage: ["de", "en"], publisher: { "@id": organization } },
+        { "@type": "Organization", "@id": organization, name: "coreshift labs", url: root, logo: root + "apple-touch-icon.png", email: CONTACT_EMAIL },
+        { "@type": "WebPage", "@id": page + "#page", url: page, name: t.title, description: t.description, inLanguage: locale, isPartOf: { "@id": website }, mainEntity: { "@id": page + "#service" } },
+        { "@type": "Service", "@id": page + "#service", name: t.name, serviceType: t.name, url: page, description: t.description, provider: { "@id": organization } },
+      ],
     },
   ];
 }

@@ -1,0 +1,175 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import "../styles/editorial.css";
+import Booking from "./Booking.astro";
+import Mark from "./Mark.astro";
+import { CONTACT_EMAIL } from "../content";
+import { copy, localeInfo, type Locale } from "../locale";
+import { siteUrl } from "../site";
+import { structuredData } from "../structured-data";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
+const other = locale === "de" ? "en" : "de";
+const root = siteUrl(Astro.site);
+const home = siteUrl(Astro.site, localeInfo[locale].path);
+const alternate = siteUrl(Astro.site, localeInfo[other].path);
+const mail = "mailto:" + CONTACT_EMAIL + "?subject=" + encodeURIComponent(t.name) + "&body=" + encodeURIComponent(t.mailBody);
+const asset = (path: string) => new URL(siteUrl(Astro.site, path)).pathname;
+const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(block).replaceAll("<", "\\u003c"));
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={home} />
+    <link rel="alternate" hreflang="de" href={root} />
+    <link rel="alternate" hreflang="en" href={siteUrl(Astro.site, "en/")} />
+    <link rel="alternate" hreflang="x-default" href={root} />
+    <meta property="og:locale" content={localeInfo[locale].og} />
+    <meta property="og:locale:alternate" content={localeInfo[other].og} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="coreshift labs" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={siteUrl(Astro.site, "og.png")} />
+    <meta property="og:image:alt" content="coreshift labs / Shift Happens." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content={home} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={asset("favicon.svg")} />
+    <link rel="apple-touch-icon" href={asset("apple-touch-icon.png")} />
+    <link rel="sitemap" href={asset("sitemap-index.xml")} />
+    {jsonLd.map((json) => <script type="application/ld+json" set:html={json} />)}
+  </head>
+  <body class="editorial">
+    <header class="masthead">
+      <nav class="edition shell" aria-label={t.navMain}>
+        <a href="#top" class="signature"><Mark class="signature-mark" /> coreshift labs</a>
+        <div class="page-links">
+          <a href="#example">{t.navExample}</a>
+          <a href="#check">{t.navCheck}</a>
+          <a href="#contact">{t.navContact}</a>
+        </div>
+        <div class="language" role="group" aria-label={t.langLabel}>
+          <span aria-current="true" lang={locale} title={localeInfo[locale].label}>{locale.toUpperCase()}</span>
+          <span aria-hidden="true">/</span>
+          <a href={new URL(alternate).pathname} lang={other} hreflang={other} aria-label={localeInfo[other].label}>{other.toUpperCase()}</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero shell" aria-labelledby="headline">
+        <div class="hero-main min-w-0">
+        <p class="slogan" lang="en"><span>Shift</span> <span>Happens<i>.</i></span></p>
+        <div class="hero-copy">
+          <h1 id="headline" class="lead">{t.serviceHeading}</h1>
+          <div class="intro">
+            <p>{t.heroBody}</p>
+            <div class="actions">
+              <a class="action" href={mail}>{t.heroCTA} <span aria-hidden="true">↗</span></a>
+              <a class="underlink" href="#example">{t.seeExample} <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+        </div>
+        </div>
+        <aside class="overview" aria-labelledby="overview-title">
+          <div class="overview-head">
+            <h2 id="overview-title">{locale === "de" ? "Auf einen Blick" : "At a glance"}</h2>
+            <Mark class="overview-mark" />
+          </div>
+          <ul>
+            {t.cases.map(({label}, i) => <li>
+              <a class="overview-link" href={"#case-" + (i + 1)}>
+                <span class="overview-number" aria-hidden="true">0{i + 1}</span>
+                <span>{label}</span><span aria-hidden="true">&rarr;</span>
+              </a>
+            </li>)}
+          </ul>
+        </aside>
+      </section>
+
+      <section class="case-section" id="example" aria-labelledby="case-title">
+        <div class="shell">
+          <p class="caption"><span aria-hidden="true"></span>{t.exampleBadge}</p>
+          <div class="case-head">
+            <h2 id="case-title"><span>{t.exampleLead}</span>{" "}<span>{t.exampleLeadEnd}</span></h2>
+            <p>{t.exampleIntro}</p>
+          </div>
+          <ul class="practice-list">
+            {t.cases.map(({label,scope,title,body}, i) => <li id={"case-" + (i + 1)}>
+              <details class="practice-disclosure">
+                <summary class="practice-tile">
+                  <span class="practice-tile-copy">
+                    <span class="practice-label">{label}</span>
+                    <span class="practice-scope">{scope}</span>
+                  </span>
+                  <span class="practice-toggle" aria-hidden="true">+</span>
+                </summary>
+                <div class="practice-example">
+                  <h3>{title}</h3>
+                  <p class="practice-body">{body}</p>
+                </div>
+              </details>
+            </li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section id="check" class="shell split" aria-labelledby="check-title">
+        <h2 id="check-title">{t.checkTitle}</h2>
+        <div class="prose"><p>{t.scope}</p><p>{t.checkNote}</p></div>
+      </section>
+
+      <section id="questions" class="shell split faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{t.faqTitle}</h2>
+        <div>
+          {t.questions.map(({q,a}) => <details>
+            <summary>{q}<span aria-hidden="true">+</span></summary>
+            <p>{a}</p>
+          </details>)}
+        </div>
+      </section>
+
+      <section id="contact" class="closing" aria-labelledby="contact-title">
+        <div class="shell closing-content">
+          <div>
+            <h2 id="contact-title">{t.contactTitle}</h2>
+            <p>{t.contactBody}</p>
+            <a href={mail} class="action">{t.emailCTA} <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="booking">
+            <h3>{t.bookingTitle}</h3>
+            <Booking locale={locale} />
+          </div>
+        </div>
+        <footer class="shell footer">
+          <a href="#top" class="signature"><Mark class="signature-mark" /> coreshift labs</a>
+          <a href={mail}>{CONTACT_EMAIL}</a>
+          <span>&copy; {new Date().getFullYear()}</span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
+<script>
+  const openCase = (hash: string) => {
+    if (!/^#case-[1-4]$/.test(hash)) return;
+    const item = document.getElementById(hash.slice(1));
+    const details = item?.querySelector<HTMLDetailsElement>(".practice-disclosure");
+    if (details) details.open = true;
+  };
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".overview-link")) {
+    link.addEventListener("click", () => openCase(link.hash));
+  }
+  window.addEventListener("hashchange", () => openCase(location.hash));
+  openCase(location.hash);
+</script>

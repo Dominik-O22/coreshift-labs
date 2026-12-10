@@ -29,7 +29,7 @@
   :root {
     /* Sticky header height: one row on desktop, plus the section links row on mobile. */
     --header-h: calc(6.5rem + 1px);
-    @media (width >= 48rem) {
+    @media (width >= 64rem) {
       --header-h: calc(4rem + 1px);
     }
   }

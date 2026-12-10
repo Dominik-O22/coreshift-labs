@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { FULL, REST, SMALL, rayPaths, rayTone, type Build } from "../src/aperture.ts";
 import { spectrum } from "../src/spectrum.ts";
 
@@ -18,7 +19,8 @@ const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 
 ${rays(SMALL)}
 </svg>
 `;
-for (const path of ["public/favicon.svg", "assets/icon.svg"]) writeFileSync(path, favicon);
+const ogOnly = process.argv.includes("--og-only");
+if (!ogOnly) for (const path of ["public/favicon.svg", "assets/icon.svg"]) writeFileSync(path, favicon);
 
 // The site's self-hosted Archivo, inlined because Chrome will not load fonts across file:// pages.
 const archivo = readFileSync("node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2").toString("base64");
@@ -26,14 +28,15 @@ const archivo = readFileSync("node_modules/@fontsource-variable/archivo/files/ar
 const og = `<!doctype html><html><head><style>
   @font-face { font-family: Archivo; src: url(data:font/woff2;base64,${archivo}) format("woff2");
     font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
-  body { margin: 0; width: 1200px; height: 630px; background: #000; color: #ede7dd; font-family: Archivo;
-    display: flex; align-items: center; gap: 72px; padding: 0 88px; box-sizing: border-box; }
-  svg { width: 380px; flex: none; }
+  body { margin: 0; width: 1200px; height: 630px; background: #f7f3e8; color: #1b211a; font-family: Archivo;
+    display: flex; align-items: center; gap: 66px; padding: 0 88px; box-sizing: border-box; }
+  svg { width: 320px; flex: none; filter: brightness(.58) saturate(.82); }
   h1 { font-stretch: 125%; font-weight: 900; font-size: 84px; letter-spacing: -0.04em; line-height: 0.9; margin: 0; }
-  p { font-size: 30px; color: #8c867d; margin: 28px 0 0; line-height: 1.35; }
+  p { font-size: 28px; font-weight: 750; margin: 0 0 23px; letter-spacing: -.03em; }
+  i { color: #a62d20; font-style: normal; }
 </style></head><body>
 <svg viewBox="-100 -100 200 200">${rays(FULL)}</svg>
-<div><h1>coreshift<br>labs</h1><p>Business Central, IT services<br>and AI workshops.</p></div>
+<div><p>coreshift labs</p><h1>Shift<br>Happens<i>.</i></h1></div>
 </body></html>`;
 
 // iOS rounds the corners itself, so the mark sits on a full black square.
@@ -48,11 +51,19 @@ const dir = mkdtempSync(join(tmpdir(), "coreshift-mark-"));
 const shoot = (html: string, width: number, height: number, out: string) => {
   const page = join(dir, `${width}x${height}.html`);
   writeFileSync(page, html);
+  if (process.env.CHROME_BIN) {
+    execFileSync(process.env.CHROME_BIN, [
+      "--headless=new", "--disable-background-networking", "--no-first-run", "--hide-scrollbars",
+      "--force-device-scale-factor=1", "--window-size=" + width + "," + height,
+      "--user-data-dir=" + join(dir, "profile"), "--screenshot=" + resolve(out), pathToFileURL(page).href,
+    ], { stdio: "ignore", windowsHide: true });
+    return;
+  }
   browser("set", "viewport", String(width), String(height));
-  browser("open", `file://${page}`);
+  browser("open", pathToFileURL(page).href);
   browser("wait", "500");
   browser("screenshot", resolve(out));
 };
 shoot(og, 1200, 630, "public/og.png");
-shoot(touchIcon, 180, 180, "public/apple-touch-icon.png");
-browser("close");
+if (!ogOnly) shoot(touchIcon, 180, 180, "public/apple-touch-icon.png");
+if (!process.env.CHROME_BIN) browser("close");

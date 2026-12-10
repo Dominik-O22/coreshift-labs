@@ -1,45 +1,24 @@
 ---
-// The intro call, written up as a Business Central document. Booking happens in a Cal.com popup; F9 (Post, in BC)
-// opens it from anywhere on the page. The status only flips to Posted once a booking is confirmed.
+// The intro call opens in Cal.com. F9 opens the same booking popup.
 import { CAL_URL } from "../content";
-import Kbd from "./Kbd.astro";
 
-const lines = [
-  ["Type", "Intro call"],
-  ["Length", "30 minutes"],
-  ["Location", "Video call"],
-  ["Amount", "0.00"],
-] as const;
+import { copy, type Locale } from "../locale";
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = copy[locale];
 ---
 
-<div class="grid gap-y-6" data-booking>
-  <div class="flex items-baseline justify-between border-b border-line pb-3 text-[0.95rem] text-ash">
-    <span>Document no. <span class="text-teal tabular-nums">MTG-0001</span></span>
-    <span data-booking-status>Status: Open</span>
-  </div>
-  <dl class="grid grid-cols-[8rem_1fr] gap-y-3 text-[1.05rem]">
-    {
-      lines.map(([term, value]) => (
-        <>
-          <dt class="text-ash">{term}</dt>
-          <dd class="tabular-nums">{value}</dd>
-        </>
-      ))
-    }
-  </dl>
-  <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-    <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg" data-book>Book a call</a>
-    <span class="text-[0.95rem] text-ash"
-      ><span class="pointer-coarse:hidden"><Kbd>F9</Kbd> works too.</span></span
-    >
-  </div>
+<div class="grid justify-items-start gap-4" data-booking>
+  <p class="text-sm text-ash">{t.bookingSummary}</p>
+  <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg" data-book>{t.bookingCTA}</a>
+  <p class="empty:hidden text-sm text-teal" data-booking-status data-booked-label={t.bookingPosted} aria-live="polite"></p>
 </div>
 
 <script>
   import { openBooking } from "../cal";
 
   const status = document.querySelector("[data-booking-status]")!;
-  const posted = () => (status.textContent = "Status: Posted");
+  const posted = () => (status.textContent = status.getAttribute("data-booked-label"));
   const book = (url: string) => openBooking(url, posted);
 
   // Every "Book a call" link opens the popup; modified clicks still open cal.com in a new tab.
