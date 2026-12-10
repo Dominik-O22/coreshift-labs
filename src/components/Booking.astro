@@ -1,6 +1,6 @@
 ---
-// The intro call, written up as a Business Central document. Booking happens on Cal.com; F9 (Post, in BC)
-// opens it from anywhere on the page.
+// The intro call, written up as a Business Central document. Booking happens in a Cal.com popup; F9 (Post, in BC)
+// opens it from anywhere on the page. The status only flips to Posted once a booking is confirmed.
 import { CAL_URL } from "../content";
 import Kbd from "./Kbd.astro";
 
@@ -30,21 +30,29 @@ const lines = [
   <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
     <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg" data-book>Book a call</a>
     <span class="text-[0.95rem] text-ash"
-      ><span class="pointer-coarse:hidden"><Kbd>F9</Kbd> works too.</span> Opens Cal.com in a new tab.</span
+      ><span class="pointer-coarse:hidden"><Kbd>F9</Kbd> works too.</span></span
     >
   </div>
 </div>
 
 <script>
-  const booking = document.querySelector<HTMLElement>("[data-booking]")!;
-  const link = booking.querySelector<HTMLAnchorElement>("[data-book]")!;
-  const markPosted = () => (booking.querySelector("[data-booking-status]")!.textContent = "Status: Posted");
+  import { openBooking } from "../cal";
 
-  link.addEventListener("click", markPosted);
+  const status = document.querySelector("[data-booking-status]")!;
+  const posted = () => (status.textContent = "Status: Posted");
+  const book = (url: string) => openBooking(url, posted);
+
+  // Every "Book a call" link opens the popup; modified clicks still open cal.com in a new tab.
+  document.querySelectorAll<HTMLAnchorElement>("a[data-book]").forEach((link) =>
+    link.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      book(link.href);
+    }),
+  );
   window.addEventListener("keydown", (e) => {
     if (e.key !== "F9") return;
     e.preventDefault();
-    window.open(link.href, "_blank", "noopener");
-    markPosted();
+    book(document.querySelector<HTMLAnchorElement>("a[data-book]")!.href);
   });
 </script>

@@ -3,7 +3,7 @@
 export const CONTACT_EMAIL = "hello@coreshift-labs.com";
 
 /** Booking page for the intro call (30 minutes, video), linked from "Book a call" and F9. */
-export const CAL_URL = "https://cal.com/dominik-op-99onq4/30min";
+export const CAL_URL = "https://cal.com/dominik-op-99onq4/coreshift-intro";
 
 /** Search snippet and structured-data description. Google truncates around 155 characters. */
 export const SITE_DESCRIPTION =

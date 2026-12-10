@@ -52,7 +52,7 @@ const navLinks = [
         <div class="ml-auto hidden gap-7 text-[0.95rem] text-ash md:flex">
           {navLinks.map(([href, label]) => <a href={href} class="hover:text-bone">{label}</a>)}
         </div>
-        <a href={CAL_URL} target="_blank" rel="noopener" class="btn ml-auto min-h-11 md:ml-0">Book a call</a>
+        <a href={CAL_URL} data-book target="_blank" rel="noopener" class="btn ml-auto min-h-11 md:ml-0">Book a call</a>
       </nav>
       <div class="frame flex h-10 items-center gap-6 overflow-x-auto text-[0.95rem] whitespace-nowrap text-ash md:hidden">
         {navLinks.map(([href, label]) => <a href={href} class="hover:text-bone">{label}</a>)}
@@ -77,7 +77,7 @@ const navLinks = [
             replaces.
           </p>
           <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg">Book a call</a>
+            <a href={CAL_URL} data-book target="_blank" rel="noopener" class="btn btn-lg">Book a call</a>
             <span class="text-[0.95rem] text-ash pointer-coarse:hidden">or press <Kbd>F9</Kbd></span>
           </div>
         </div>
