@@ -1,5 +1,4 @@
 ---
-// The intro call opens in Cal.com. F9 opens the same booking popup.
 import { CAL_URL } from "../content";
 
 import { copy, type Locale } from "../locale";
@@ -11,27 +10,4 @@ const t = copy[locale];
 <div class="grid justify-items-start gap-4" data-booking>
   <p class="text-sm text-ash">{t.bookingSummary}</p>
   <a href={CAL_URL} target="_blank" rel="noopener" class="btn btn-lg" data-book>{t.bookingCTA}</a>
-  <p class="empty:hidden text-sm text-teal" data-booking-status data-booked-label={t.bookingPosted} aria-live="polite"></p>
 </div>
-
-<script>
-  import { openBooking } from "../cal";
-
-  const status = document.querySelector("[data-booking-status]")!;
-  const posted = () => (status.textContent = status.getAttribute("data-booked-label"));
-  const book = (url: string) => openBooking(url, posted);
-
-  // Every "Book a call" link opens the popup; modified clicks still open cal.com in a new tab.
-  document.querySelectorAll<HTMLAnchorElement>("a[data-book]").forEach((link) =>
-    link.addEventListener("click", (e) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      book(link.href);
-    }),
-  );
-  window.addEventListener("keydown", (e) => {
-    if (e.key !== "F9") return;
-    e.preventDefault();
-    book(document.querySelector<HTMLAnchorElement>("a[data-book]")!.href);
-  });
-</script>

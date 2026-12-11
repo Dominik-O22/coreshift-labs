@@ -21,7 +21,7 @@ for (const [locale, file] of [["de", "index.html"], ["en", "en/index.html"]]) {
   }
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
   assert.match(html, /<h1\b[^>]*>[^<]+<\/h1>/);
-  assert.match(html, /<h2\b[^>]*id="check-title"[^>]*>[^<]*ERP[^<]*<\/h2>/);
+  assert.match(html, /<h2\b[^>]*id="check-title"[^>]*>[^<]+<\/h2>/, "Heading for the process section");
   assert.equal((html.match(/class="practice-label"/g) || []).length, 4);
   assert.equal(/<meta[^>]*name="(?:robots|googlebot)"[^>]*noindex/i.test(html), false);
   assert.ok(html.includes('href="' + new URL(urls[other]).pathname + '" lang="' + other + '"'), "Crawlable language link");

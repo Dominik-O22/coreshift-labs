@@ -25,7 +25,7 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#101714" />
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
     <link rel="canonical" href={home} />
@@ -61,50 +61,77 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
         <div class="language" role="group" aria-label={t.langLabel}>
           <span aria-current="true" lang={locale} title={localeInfo[locale].label}>{locale.toUpperCase()}</span>
           <span aria-hidden="true">/</span>
-          <a href={new URL(alternate).pathname} lang={other} hreflang={other} aria-label={localeInfo[other].label}>{other.toUpperCase()}</a>
+          <a href={new URL(alternate).pathname} lang={other} hreflang={other} aria-label={localeInfo[other].label} data-language-switch>{other.toUpperCase()}</a>
         </div>
       </nav>
     </header>
 
     <main id="top">
       <section class="hero shell" aria-labelledby="headline">
-        <div class="hero-main min-w-0">
-        <p class="slogan" lang="en"><span>Shift</span> <span>Happens<i>.</i></span></p>
         <div class="hero-copy">
           <h1 id="headline" class="lead">{t.serviceHeading}</h1>
-          <div class="intro">
-            <p>{t.heroBody}</p>
-            <div class="actions">
-              <a class="action" href={mail}>{t.heroCTA} <span aria-hidden="true">↗</span></a>
-              <a class="underlink" href="#example">{t.seeExample} <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
+          <p class="hero-deck">{t.heroBody}</p>
+          <p class="hero-scope">{t.heroScope}</p>
+          <a class="action" href="#contact" aria-describedby="hero-contact">{t.heroCTA}</a>
+          <p id="hero-contact" class="hero-contact">{t.heroContact}</p>
         </div>
+        <div class="hero-brand">
+          <Mark live class="hero-mark" />
+          <p class="slogan" lang="en"><span>Shift Happens.</span></p>
         </div>
-        <aside class="overview" aria-labelledby="overview-title">
-          <div class="overview-head">
-            <div>
-              <h2 id="overview-title">{t.overviewTitle}</h2>
-              <p class="overview-lead">{t.overviewLead}</p>
-            </div>
-            <Mark class="overview-mark" />
-          </div>
-          <ol class="overview-steps">
-            {t.overviewSteps.map(({label, body}, i) => <li class="overview-step">
-              <span class="overview-number" aria-hidden="true">0{i + 1}</span>
-              <div><h3>{label}</h3><p>{body}</p></div>
-            </li>)}
-          </ol>
-        </aside>
+      </section>
+
+      <section class="shell starting-points" aria-labelledby="starting-title">
+        <h2 id="starting-title">{t.startingTitle}</h2>
+        <div class="entry-grid">
+          <ul class="entry-paths">
+            {t.paths.map(({label,body,example}) => <li><h3>{label}</h3><p>{body}</p><p class="path-example">{example}</p></li>)}
+          </ul>
+          <img
+            class="entry-photo"
+            src={asset("images/wareneingang.webp")}
+            srcset={`${asset("images/wareneingang-klein.webp")} 560w, ${asset("images/wareneingang.webp")} 1120w`}
+            sizes="(max-width: 782px) 90vw, 390px"
+            width="1120" height="840"
+            alt={t.entryImageAlt}
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <p class="industry-experience">{t.experience}</p>
       </section>
 
       <section class="case-section" id="example" aria-labelledby="case-title">
         <div class="shell">
-          <p class="caption"><span aria-hidden="true"></span>{t.exampleBadge}</p>
           <div class="case-head">
-            <h2 id="case-title"><span>{t.exampleLead}</span>{" "}<span>{t.exampleLeadEnd}</span></h2>
+            <h2 id="case-title">{t.exampleHeading}</h2>
             <p>{t.exampleIntro}</p>
           </div>
+          <figure class="work-sample">
+            <figcaption class="work-sample-heading">
+              <span>{t.workSample.label}</span>
+              <h3>{t.workSample.title}</h3>
+            </figcaption>
+            <img
+              class="sample-photo"
+              src={asset("images/artikelpruefung.webp")}
+              srcset={`${asset("images/artikelpruefung-klein.webp")} 480w, ${asset("images/artikelpruefung.webp")} 960w`}
+              sizes="(max-width: 782px) 90vw, 430px"
+              width="960" height="640"
+              alt={t.workSample.imageAlt}
+              loading="lazy" decoding="async"
+            />
+            <div class="work-sample-grid">
+              <div class="sample-record">
+                <h4>{t.workSample.source}</h4>
+                <dl>
+                  {t.workSample.fields.map(({ label, value }) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
+              </div>
+              <ol class="sample-checks">
+                {t.workSample.checks.map(({ title, body }) => <li><h4>{title}</h4><p>{body}</p></li>)}
+              </ol>
+            </div>
+          </figure>
           <ul class="practice-list">
             {t.cases.map(({label,scope,title,body}, i) => <li id={"case-" + (i + 1)}>
               <details class="practice-disclosure">
@@ -113,7 +140,7 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
                     <span class="practice-label">{label}</span>
                     <span class="practice-scope">{scope}</span>
                   </span>
-                  <span class="practice-toggle" aria-hidden="true">+</span>
+                  <span class="practice-toggle" aria-hidden="true"></span>
                 </summary>
                 <div class="practice-example">
                   <h3>{title}</h3>
@@ -126,8 +153,30 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
       </section>
 
       <section id="check" class="shell split" aria-labelledby="check-title">
-        <h2 id="check-title">{t.checkTitle}</h2>
-        <div class="prose"><p>{t.scope}</p><p>{t.checkNote}</p></div>
+        <div class="process-copy">
+          <h2 id="check-title">{t.checkTitle}</h2>
+          <p class="process-note">{t.checkNote}</p>
+          <img
+            class="process-photo"
+            src={asset("images/fertigung.webp")}
+            srcset={`${asset("images/fertigung-klein.webp")} 720w, ${asset("images/fertigung.webp")} 1440w`}
+            sizes="(max-width: 782px) 90vw, 500px"
+            width="1440" height="1080"
+            alt={t.processImageAlt}
+            loading="lazy" decoding="async"
+          />
+        </div>
+        <div class="overview">
+          <h3>{t.overviewTitle}</h3>
+          <p class="overview-lead">{t.overviewLead}</p>
+          <ol class="overview-steps">
+            {t.overviewSteps.map(({label, body}, i) => <li class="overview-step">
+              <span class="overview-number" aria-hidden="true">0{i + 1}</span>
+              <div><h4>{label}</h4><p>{body}</p></div>
+            </li>)}
+          </ol>
+          <p class="process-follow-up">{t.overviewFollowUp}</p>
+        </div>
       </section>
 
       <section id="questions" class="shell split faq" aria-labelledby="faq-title">
@@ -145,7 +194,7 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
           <div>
             <h2 id="contact-title">{t.contactTitle}</h2>
             <p>{t.contactBody}</p>
-            <a href={mail} class="action">{t.emailCTA} <span aria-hidden="true">↗</span></a>
+            <a href={mail} class="action">{t.emailCTA}</a>
           </div>
           <div class="booking">
             <h3>{t.bookingTitle}</h3>
@@ -162,12 +211,21 @@ const jsonLd = structuredData(root, home, locale).map((block) => JSON.stringify(
   </body>
 </html>
 <script>
-  const openCase = (hash: string) => {
-    if (!/^#case-[1-4]$/.test(hash)) return;
-    const item = document.getElementById(hash.slice(1));
-    const details = item?.querySelector<HTMLDetailsElement>(".practice-disclosure");
+  const languageLink = document.querySelector<HTMLAnchorElement>("[data-language-switch]");
+
+  function syncSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (languageLink) {
+      const alternate = new URL(languageLink.href);
+      alternate.hash = target ? location.hash : "";
+      languageLink.href = alternate.href;
+    }
+    const details = target?.matches(".practice-list > li")
+      ? target.querySelector<HTMLDetailsElement>(".practice-disclosure")
+      : null;
     if (details) details.open = true;
-  };
-  window.addEventListener("hashchange", () => openCase(location.hash));
-  openCase(location.hash);
+  }
+
+  window.addEventListener("hashchange", syncSection);
+  syncSection();
 </script>

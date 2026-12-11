@@ -14,6 +14,10 @@ node scripts/mark.ts      # regenerate favicon, apple-touch-icon and og.png from
 
 Copy lives in `src/locale.ts`. Contact and booking URLs live in `src/content.ts`.
 
+## Photography
+
+The illustrative photos in `public/images/` were generated for this site with OpenAI ImageGen and are served locally as responsive WebP files. `fertigung` depicts a precision-machining workshop, `artikelpruefung` shows a seal and calliper on a workbench, and `wareneingang` shows a parcel being scanned next to a paper delivery note. The scenes are fictional. See the [OpenAI terms on ownership of output](https://openai.com/policies/eu-terms-of-use/).
+
 ## SEO checks before and after deployment
 
 - Confirm the intended public HTTPS origin before building. The fallback is the existing Cloudflare address. If using a custom domain, set `SITE_URL` in the build environment and redirect alternate public hosts to the primary origin.
